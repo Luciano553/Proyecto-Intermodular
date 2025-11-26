@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="es"><head>
+    <meta http-equiv="content-type" content="text/html; charset=UTF-8">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PiDrive - Inicio</title>
+    <style>
+        :root {
+            --bg: #0b1220;
+            --panel: #0f1724;
+            --muted: #9aa4b2;
+            --accent: #4f46e5;
+            --text-color: #e6eef6;
+            --card: #0b1228;
+        }
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            font-family: Inter, system-ui, Arial, sans-serif;
+            background: var(--bg);
+            color: var(--text-color);
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+        }
+        header {
+            background: var(--panel);
+            padding: 12px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(2, 6, 23, 0.5);
+        }
+        .logo { font-weight: 700; font-size: 1.4rem; }
+        .top-actions { display: flex; gap: 10px; }
+        .top-actions button {
+            background: var(--accent);
+            border: none;
+            color: white;
+            padding: 8px 14px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background 0.3s;
+        }
+        .top-actions button:hover { background: #6b39e0; }
+        .app { display: flex; flex: 1; overflow: hidden; }
+        .sidebar {
+            width: 220px;
+            background: var(--panel);
+            padding: 20px;
+            box-shadow: 2px 0 10px rgba(2,6,23,0.4);
+        }
+        .sidebar h2 {
+            font-size: 16px;
+            color: var(--muted);
+            margin-top: 0;
+        }
+        .sidebar .root-text {
+            font-size: 15px;
+            font-weight: 600;
+            color: #ffffff;
+            margin-top: 20px;
+            display: block;
+            text-decoration: none;
+            cursor: default;
+        }
+        main {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            position: relative;
+        }
+        .breadcrumb {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 16px;
+            color: var(--muted);
+            background: rgba(255, 255, 255, 0.05);
+            padding: 6px 12px;
+            border-radius: 10px;
+            backdrop-filter: blur(8px);
+            box-shadow: 0 2px 6px rgba(0,0,0,0.25);
+            margin-bottom: 20px;
+            transition: background 0.3s;
+        }
+        .breadcrumb:hover { background: rgba(255, 255, 255, 0.08); }
+        .breadcrumb span {
+            cursor: pointer;
+            padding: 2px 6px;
+            border-radius: 6px;
+            transition: color 0.2s, background 0.2s;
+        }
+        .breadcrumb span:hover {
+            color: var(--accent);
+            background: rgba(79,70,229,0.15);
+        }
+        .breadcrumb .separator {
+            color: var(--muted);
+            user-select: none;
+        }
+        .files-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .file-item {
+            background: var(--card);
+            border-radius: 8px;
+            padding: 12px 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: background 0.2s;
+        }
+        .file-item:hover { background: #101b2f; }
+        .file-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex: 1;
+            cursor: pointer;
+        }
+        .file-icon { font-size: 22px; }
+        .file-name { font-weight: 600; overflow: hidden; }
+        .file-meta { color: var(--muted); font-size: 14px; margin-right: 20px; }
+        .file-actions button {
+            background: var(--accent);
+            border: none;
+            color: white;
+            margin-right: 6px;
+            padding: 4px 10px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background 0.3s, transform 0.2s;
+        }
+        .file-actions button:hover { background: #6b39e0; transform: translateY(-1px); }
+        #dropzone {
+            border: 2px dashed var(--accent);
+            border-radius: 10px;
+            padding: 40px;
+            text-align: center;
+            color: var(--muted);
+            display: none;
+            position: absolute;
+            inset: 0;
+            background: rgba(15, 23, 36, 0.9);
+            z-index: 100;
+        }
+        #dropzone.dragover {
+            background: rgba(79,70,229,0.15);
+            color: white;
+        }
+        .progress-container {
+            width: 100%;
+            background: rgba(255,255,255,0.1);
+            border-radius: 10px;
+            margin: 10px 0;
+            display: none;
+        }
+        .progress-bar {
+            height: 10px;
+            background: var(--accent);
+            width: 0%;
+            border-radius: 10px;
+            transition: width 0.3s;
+        }
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 8px; }
+    </style>
+</head>
+<body>
+<header>
+    <div class="logo">PiDrive</div>
+    <div class="top-actions">
+        <button id="uploadBtn">Subir archivo</button>
+        <button id="newFolderBtn">Nuevo directorio</button>
+        <button id="logoutBtn">Cerrar sesión</button>
+    </div>
+</header>
+
+<div class="app">
+    <nav class="sidebar">
+        <h2>Carpetas</h2>
+        <a href="/home" class="root-text">Mis archivos</a>
+    </nav>
+
+    <main>
+        <div id="dropzone">Suelta tus archivos aquí</div>
+        <div class="breadcrumb" id="breadcrumb"><span data-path="">Inicio</span></div>
+        <div class="progress-container" style="display: none;"><div class="progress-bar" id="progressBar" style="width: 100%;"></div></div>
+        <div class="files-list" id="fileContainer"><div class="file-item"><div class="file-left"><div class="file-icon">📁</div><div class="file-name">dadad</div></div><div class="file-meta">Carpeta</div><div class="file-actions"><button>Descargar</button><button>Renombrar</button><button>Eliminar</button></div></div></div>
+    </main>
+</div>
+
+<script>
+    document.addEventListener("DOMContentLoaded", () => {
+        const container = document.getElementById("fileContainer");
+        const breadcrumbEl = document.getElementById("breadcrumb");
+        const dropzone = document.getElementById("dropzone");
+        const progressContainer = document.querySelector(".progress-container");
+        const progressBar = document.getElementById("progressBar");
+        let currentFolder = "";
+
+        const formatSize = (b) => {
+            if (b < 1024) return b + " B";
+            const kb = b / 1024;
+            if (kb < 1024) return kb.toFixed(1) + " KB";
+            const mb = kb / 1024;
+            if (mb < 1024) return mb.toFixed(1) + " MB";
+            const gb = mb / 1024;
+            return gb.toFixed(1) + " GB";
+        };
+
+
+        const updateBreadcrumb = (path) => {
+            const parts = path.split("/").filter(Boolean);
+            let html = `<span data-path="">Inicio</span>`;
+            let acc = "";
+            parts.forEach((p) => {
+                acc += (acc ? "/" : "") + p;
+                html += `<span class="separator">›</span><span data-path="${acc}">${p}</span>`;
+            });
+            breadcrumbEl.innerHTML = html;
+            breadcrumbEl.querySelectorAll("span[data-path]").forEach(s => s.onclick = () => {
+                currentFolder = s.dataset.path;
+                fetchFiles();
+            });
+        };
+
+        async function fetchFiles() {
+            const res = await fetch("/api" + (currentFolder ? `?folder=${encodeURIComponent(currentFolder)}` : ""));
+            const data = await res.json();
+            renderFiles(data);
+            updateBreadcrumb(currentFolder);
+        }
+
+        function renderFiles(files) {
+            container.innerHTML = "";
+            if (!files.length) {
+                container.innerHTML = "<div style='color:#9aa4b2'>📂 Carpeta vacía</div>";
+                return;
+            }
+            for (const f of files) {
+                const div = document.createElement("div");
+                div.className = "file-item";
+                const left = document.createElement("div");
+                left.className = "file-left";
+                const icon = document.createElement("div");
+                icon.className = "file-icon";
+                icon.textContent = f.type === "folder" ? "📁" : "📄";
+                const name = document.createElement("div");
+                name.className = "file-name";
+                name.textContent = f.name;
+                left.onclick = () => {
+                    if (f.type === "folder") {
+                        currentFolder = currentFolder ? currentFolder+"/"+f.name : f.name;
+                        fetchFiles();
+                    }
+                };
+                left.append(icon, name);
+
+                const meta = document.createElement("div");
+                meta.className = "file-meta";
+                meta.textContent = f.type === "file" ? formatSize(f.size) : "Carpeta";
+
+                const actions = document.createElement("div");
+                actions.className = "file-actions";
+
+                const dl = document.createElement("button");
+                dl.textContent = "Descargar";
+                dl.onclick = () => window.location = `/download?file=${encodeURIComponent(f.name)}&folder=${encodeURIComponent(currentFolder)}`;
+                actions.append(dl);
+
+                const rn = document.createElement("button");
+                rn.textContent = "Renombrar";
+                rn.onclick = async () => {
+                    const newName = prompt("Nuevo nombre:", f.name);
+                    if (newName && newName !== f.name) {
+                        await fetch(`/rename?folder=${encodeURIComponent(currentFolder)}&old=${encodeURIComponent(f.name)}&new=${encodeURIComponent(newName)}`, { method: "POST" });
+                        fetchFiles();
+                    }
+                };
+
+                actions.append(rn);
+
+                const del = document.createElement("button");
+                del.textContent = "Eliminar";
+                del.onclick = () => {
+                    if (confirm(`Eliminar ${f.name}?`)) {
+                        fetch(`/delete?file=${encodeURIComponent(f.name)}&folder=${encodeURIComponent(currentFolder)}`, {method: "POST"}).then(fetchFiles);
+                    }
+                };
+                actions.append(del);
+
+                div.append(left, meta, actions);
+                container.append(div);
+            }
+        }
+
+        // Subida de archivos con progreso
+        document.getElementById("uploadBtn").onclick = () => {
+            const input = document.createElement("input");
+            input.type = "file";
+            input.multiple = false;
+            input.onchange = () => {
+                const file = input.files[0];
+                if (file) uploadFile(file);
+            };
+            input.click();
+        };
+
+        function uploadFile(file) {
+            progressContainer.style.display = "block";
+            progressBar.style.width = "0%";
+
+            const xhr = new XMLHttpRequest();
+            xhr.open("POST", `/upload?folder=${encodeURIComponent(currentFolder)}`);
+
+            xhr.upload.onprogress = (e) => {
+                if (e.lengthComputable) {
+                    const percent = (e.loaded / e.total) * 100;
+                    progressBar.style.width = percent.toFixed(1) + "%";
+                }
+            };
+
+            xhr.onload = () => {
+                progressBar.style.width = "100%";
+                setTimeout(() => progressContainer.style.display = "none", 700);
+                fetchFiles();
+            };
+
+            const formData = new FormData();
+            formData.append("file", file);
+            xhr.send(formData);
+        }
+
+        // Crear carpeta
+        document.getElementById("newFolderBtn").onclick = () => {
+            const name = prompt("Nombre de la nueva carpeta:");
+            if (name) fetch(`/mkdir?folder=${encodeURIComponent(currentFolder)}&name=${encodeURIComponent(name)}`, {method: "POST"}).then(fetchFiles);
+        };
+
+        // Drag & Drop
+        ["dragenter","dragover"].forEach(ev => document.body.addEventListener(ev, e => {
+            e.preventDefault(); dropzone.style.display = "flex"; dropzone.classList.add("dragover");
+        }));
+        ["dragleave","drop"].forEach(ev => document.body.addEventListener(ev, e => {
+            e.preventDefault(); dropzone.classList.remove("dragover"); dropzone.style.display = "none";
+        }));
+        dropzone.addEventListener("drop", e => {
+            e.preventDefault();
+            const files = e.dataTransfer.files;
+            if (files.length > 0) uploadFile(files[0]);
+        });
+
+        document.getElementById("logoutBtn").onclick = () => window.location = "/logout";
+
+        fetchFiles();
+    });
+</script>
+</body></html>

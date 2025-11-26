@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Error de Login - PiDrive</title>
+    <style>
+        :root {
+            --bg: #0b1220;
+            --panel: #0f1724;
+            --muted: #9aa4b2;
+            --accent: #4f46e5;
+            --text-color: #e6eef6;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html, body {
+            height: 100%;
+            margin: 0;
+            font-family: Inter, system-ui, Arial, Helvetica, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: var(--bg);
+            color: var(--text-color);
+        }
+
+        .error-container {
+            background: var(--panel);
+            padding: 40px 30px;
+            border-radius: 12px;
+            box-shadow: 0 8px 30px rgba(2, 6, 23, 0.6);
+            width: 360px;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .error-container h1 {
+            margin: 0;
+            font-size: 1.8rem;
+            color: var(--text-color);
+        }
+
+        .error-container p {
+            font-size: 14px;
+            color: var(--muted);
+        }
+
+        .back-btn {
+            padding: 12px;
+            border-radius: 8px;
+            border: 0;
+            background: var(--accent);
+            color: #fff;
+            cursor: pointer;
+            font-size: 15px;
+            transition: background 0.3s;
+            text-decoration: none;
+        }
+
+        .back-btn:hover {
+            background: #6b39e0;
+        }
+    </style>
+</head>
+<body>
+<div class="error-container">
+    <h1>¡Error de inicio de sesión!</h1>
+    <p>Usuario o contraseña incorrectos.</p>
+    <p>Si no tienes cuenta, solo puedes ser agregadado por el administrador.</p>
+    <button onclick="window.location.href='/'" class="back-btn">Volver al Login</button>
+</div>
+</body>
+</html>

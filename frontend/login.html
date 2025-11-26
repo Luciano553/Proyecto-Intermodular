@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PiDrive</title>
+</head>
+<body>
+<main class="login-container">
+    <h1>PiDrive</h1>
+    <form id="loginForm" method="post">
+        <div class="form-group">
+            <label for="user">Usuario:</label>
+            <input id="user" name="user" type="text" placeholder="Ingresa tu usuario" required>
+        </div>
+        <br>
+        <div class="form-group">
+            <label for="pass">Contraseña:</label>
+            <input id="pass" name="pass" type="password" placeholder="Ingresa tu contraseña" required>
+        </div>
+        <br>
+        <button type="submit">Iniciar sesión</button>
+    </form>
+</main>
+
+
+<style>:root {
+    --bg: #0b1220;
+    --panel: #0f1724;
+    --muted: #9aa4b2;
+    --accent: #4f46e5;
+    --input-bg: #0b1228;
+    --text-color: #e6eef6;
+    --label-color: #cfd8e8;
+    --placeholder-color: rgba(255, 255, 255, 0.6);
+}
+
+* {
+    box-sizing: border-box;
+}
+
+html, body {
+    height: 100%;
+    margin: 0;
+    font-family: Inter, system-ui, Arial, Helvetica, sans-serif;
+}
+
+body {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: var(--bg);
+    color: var(--text-color);
+}
+
+.login-container {
+    background: var(--panel);
+    padding: 40px 30px;
+    border-radius: 12px;
+    box-shadow: 0 8px 30px rgba(2, 6, 23, 0.6);
+    width: 320px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    text-align: center;
+}
+
+.login-container h1 {
+    margin: 0 0 20px 0;
+    color: var(--text-color);
+    font-size: 1.8rem;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    text-align: left;
+    gap: 6px;
+}
+
+label {
+    font-size: 14px;
+    color: var(--label-color);
+}
+
+input {
+    width: 100%;
+    padding: 10px;
+    border-radius: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    background: var(--input-bg);
+    color: var(--text-color);
+    font-size: 14px;
+}
+
+input::placeholder {
+    color: var(--placeholder-color);
+}
+
+button {
+    width: 100%;
+    padding: 12px;
+    border-radius: 8px;
+    border: 0;
+    background: var(--accent);
+    color: #fff;
+    cursor: pointer;
+    font-size: 15px;
+    margin-top: 10px;
+    transition: background 0.3s;
+}
+
+button:hover {
+    background: #6b39e0;
+}
+
+.small-note {
+    color: var(--muted);
+    font-size: 12px;
+    margin-top: 6px;
+    text-align: center;
+}
+
+html, body {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}</style>
+</body>
+</html>
