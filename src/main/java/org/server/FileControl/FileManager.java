@@ -2,7 +2,6 @@ package org.server.FileControl;
 
 import com.sun.net.httpserver.HttpExchange;
 import java.io.*;
-import java.nio.charset.StandardCharsets;
 import java.nio.file.*;
 import java.util.*;
 import java.util.zip.*;
@@ -15,7 +14,7 @@ public class FileManager {
 
     public void generateJson(HttpExchange exchange, String user, String folder) throws IOException {
         Path dir = Paths.get(BASE_PATH, user, folder);
-        if (!Files.exists(dir)) Files.createDirectories(dir);
+        // if (!Files.exists(dir)) Files.createDirectories(dir);
 
         JSONArray arr = new JSONArray();
         try (DirectoryStream<Path> stream = Files.newDirectoryStream(dir)) {

@@ -160,6 +160,28 @@
             margin: 10px 0;
             display: none;
         }
+        .icon-small {
+            width: 38px;
+            height: 38px;
+            margin-top: 0px;
+        }
+
+        .icon-btn {
+            background: none;
+            border: none;
+            padding: 4px;
+            cursor: pointer;
+        }
+
+        .icon-btn:hover {
+            opacity: 0.9;
+            transform: scale(1.1);
+        }
+        .icon2-small {
+            width: 21px;
+            height: 23px;
+            margin-top: 3px;
+        }
         .progress-bar {
             height: 10px;
             background: var(--accent);
@@ -204,31 +226,76 @@
         const progressBar = document.getElementById("progressBar");
         let currentFolder = "";
 
-        const formatSize = (b) => {
-            if (b < 1024) return b + " B";
-            const kb = b / 1024;
-            if (kb < 1024) return kb.toFixed(1) + " KB";
-            const mb = kb / 1024;
-            if (mb < 1024) return mb.toFixed(1) + " MB";
-            const gb = mb / 1024;
-            return gb.toFixed(1) + " GB";
-        };
+        // Iconos Segun extencion
+        function getFileIcon(name, type) {
+            if (type === "folder") return "icons/folder.png";
 
+            const ext = name.split(".").pop().toLowerCase();
 
-        const updateBreadcrumb = (path) => {
+            // AUDIO
+            if (["mp3","wav","ogg","flac","m4a","aac"].includes(ext))
+                return "icons/audio.png";
+
+            // IMAGEN
+            if (["png","jpg","jpeg","gif","bmp","webp","svg"].includes(ext))
+                return "icons/img.png";
+
+            // VIDEO
+            if (["mp4","mkv","avi","mov","webm","3gp"].includes(ext))
+                return "icons/video.png";
+
+            // CÓDIGO
+            if ([
+                "java","js","ts","py","cpp","c","cs","php",
+                "html","css","json","xml","sh","rb","go","rs"
+            ].includes(ext))
+                return "icons/cod.png";
+
+            // COMPRIMIDOS
+            if (["zip","rar","7z","tar","gz"].includes(ext))
+                return "icons/com.png";
+
+            // DOCUMENTOS
+            if (ext === "pdf") return "icons/pdf.png";
+            if (ext === "txt") return "icons/txt.png";
+            if (ext === "doc" || ext === "docx") return "icons/doc.png";
+
+            // RESTO
+            return "icons/otro.png";
+        }
+
+        function createActionButton(iconName, onClick) {
+            const btn = document.createElement("button");
+            btn.className = "icon-btn";
+
+            const img = document.createElement("img");
+            img.src = "icons/" + iconName + ".png";
+            img.className = "icon2-small";
+
+            btn.appendChild(img);
+            btn.onclick = onClick;
+            return btn;
+        }
+
+        function updateBreadcrumb(path) {
             const parts = path.split("/").filter(Boolean);
             let html = `<span data-path="">Inicio</span>`;
             let acc = "";
-            parts.forEach((p) => {
+
+            parts.forEach(p => {
                 acc += (acc ? "/" : "") + p;
                 html += `<span class="separator">›</span><span data-path="${acc}">${p}</span>`;
             });
+
             breadcrumbEl.innerHTML = html;
-            breadcrumbEl.querySelectorAll("span[data-path]").forEach(s => s.onclick = () => {
-                currentFolder = s.dataset.path;
-                fetchFiles();
+
+            breadcrumbEl.querySelectorAll("span[data-path]").forEach(s => {
+                s.onclick = () => {
+                    currentFolder = s.dataset.path;
+                    fetchFiles();
+                };
             });
-        };
+        }
 
         async function fetchFiles() {
             const res = await fetch("/api" + (currentFolder ? `?folder=${encodeURIComponent(currentFolder)}` : ""));
@@ -239,28 +306,34 @@
 
         function renderFiles(files) {
             container.innerHTML = "";
+
             if (!files.length) {
                 container.innerHTML = "<div style='color:#9aa4b2'>📂 Carpeta vacía</div>";
                 return;
             }
+
             for (const f of files) {
                 const div = document.createElement("div");
                 div.className = "file-item";
+
                 const left = document.createElement("div");
                 left.className = "file-left";
-                const icon = document.createElement("div");
-                icon.className = "file-icon";
-                icon.textContent = f.type === "folder" ? "📁" : "📄";
+
+                const icon = document.createElement("img");
+                icon.src = getFileIcon(f.name, f.type);
+                icon.className = "icon-small";
+
                 const name = document.createElement("div");
                 name.className = "file-name";
                 name.textContent = f.name;
+
+                left.append(icon, name);
                 left.onclick = () => {
                     if (f.type === "folder") {
-                        currentFolder = currentFolder ? currentFolder+"/"+f.name : f.name;
+                        currentFolder = currentFolder ? currentFolder + "/" + f.name : f.name;
                         fetchFiles();
                     }
                 };
-                left.append(icon, name);
 
                 const meta = document.createElement("div");
                 meta.className = "file-meta";
@@ -269,47 +342,51 @@
                 const actions = document.createElement("div");
                 actions.className = "file-actions";
 
-                const dl = document.createElement("button");
-                dl.textContent = "Descargar";
-                dl.onclick = () => window.location = `/download?file=${encodeURIComponent(f.name)}&folder=${encodeURIComponent(currentFolder)}`;
-                actions.append(dl);
-
-                const rn = document.createElement("button");
-                rn.textContent = "Renombrar";
-                rn.onclick = async () => {
-                    const newName = prompt("Nuevo nombre:", f.name);
-                    if (newName && newName !== f.name) {
-                        await fetch(`/rename?folder=${encodeURIComponent(currentFolder)}&old=${encodeURIComponent(f.name)}&new=${encodeURIComponent(newName)}`, { method: "POST" });
-                        fetchFiles();
-                    }
-                };
-
-                actions.append(rn);
-
-                const del = document.createElement("button");
-                del.textContent = "Eliminar";
-                del.onclick = () => {
-                    if (confirm(`Eliminar ${f.name}?`)) {
-                        fetch(`/delete?file=${encodeURIComponent(f.name)}&folder=${encodeURIComponent(currentFolder)}`, {method: "POST"}).then(fetchFiles);
-                    }
-                };
-                actions.append(del);
+                actions.append(
+                    createActionButton("descargar", () =>
+                        window.location = `/download?file=${encodeURIComponent(f.name)}&folder=${encodeURIComponent(currentFolder)}`
+                    ),
+                    createActionButton("editar", async () => {
+                        const newName = prompt("Nuevo nombre:", f.name);
+                        if (newName && newName !== f.name) {
+                            await fetch(`/rename?folder=${encodeURIComponent(currentFolder)}&old=${encodeURIComponent(f.name)}&new=${encodeURIComponent(newName)}`, { method: "POST" });
+                            fetchFiles();
+                        }
+                    }),
+                    createActionButton("borrar", () => {
+                        if (confirm(`Eliminar ${f.name}?`)) {
+                            fetch(`/delete?file=${encodeURIComponent(f.name)}&folder=${encodeURIComponent(currentFolder)}`, {
+                                method: "POST"
+                            }).then(fetchFiles);
+                        }
+                    })
+                );
 
                 div.append(left, meta, actions);
                 container.append(div);
             }
         }
 
-        // Subida de archivos con progreso
+        function formatSize(b) {
+            if (b < 1024) return b + " B";
+            const kb = b / 1024;
+            if (kb < 1024) return kb.toFixed(1) + " KB";
+            const mb = kb / 1024;
+            if (mb < 1024) return mb.toFixed(1) + " MB";
+            const gb = mb / 1024;
+            return gb.toFixed(1) + " GB";
+        }
+
         document.getElementById("uploadBtn").onclick = () => {
             const input = document.createElement("input");
             input.type = "file";
-            input.multiple = false;
-            input.onchange = () => {
-                const file = input.files[0];
-                if (file) uploadFile(file);
-            };
+            input.onchange = () => uploadFile(input.files[0]);
             input.click();
+        };
+
+        document.getElementById("newFolderBtn").onclick = () => {
+            const name = prompt("Nombre de la nueva carpeta:");
+            if (name) fetch(`/mkdir?folder=${encodeURIComponent(currentFolder)}&name=${encodeURIComponent(name)}`, {method: "POST"}).then(fetchFiles);
         };
 
         function uploadFile(file) {
@@ -319,10 +396,9 @@
             const xhr = new XMLHttpRequest();
             xhr.open("POST", `/upload?folder=${encodeURIComponent(currentFolder)}`);
 
-            xhr.upload.onprogress = (e) => {
+            xhr.upload.onprogress = e => {
                 if (e.lengthComputable) {
-                    const percent = (e.loaded / e.total) * 100;
-                    progressBar.style.width = percent.toFixed(1) + "%";
+                    progressBar.style.width = ((e.loaded / e.total) * 100).toFixed(1) + "%";
                 }
             };
 
@@ -332,26 +408,28 @@
                 fetchFiles();
             };
 
-            const formData = new FormData();
-            formData.append("file", file);
-            xhr.send(formData);
+            const fd = new FormData();
+            fd.append("file", file);
+            xhr.send(fd);
         }
 
-        // Crear carpeta
-        document.getElementById("newFolderBtn").onclick = () => {
-            const name = prompt("Nombre de la nueva carpeta:");
-            if (name) fetch(`/mkdir?folder=${encodeURIComponent(currentFolder)}&name=${encodeURIComponent(name)}`, {method: "POST"}).then(fetchFiles);
-        };
+        ["dragenter","dragover"].forEach(ev =>
+            document.body.addEventListener(ev, e => {
+                e.preventDefault();
+                dropzone.style.display = "flex";
+                dropzone.classList.add("dragover");
+            })
+        );
 
-        // Drag & Drop
-        ["dragenter","dragover"].forEach(ev => document.body.addEventListener(ev, e => {
-            e.preventDefault(); dropzone.style.display = "flex"; dropzone.classList.add("dragover");
-        }));
-        ["dragleave","drop"].forEach(ev => document.body.addEventListener(ev, e => {
-            e.preventDefault(); dropzone.classList.remove("dragover"); dropzone.style.display = "none";
-        }));
+        ["dragleave","drop"].forEach(ev =>
+            document.body.addEventListener(ev, e => {
+                e.preventDefault();
+                dropzone.classList.remove("dragover");
+                dropzone.style.display = "none";
+            })
+        );
+
         dropzone.addEventListener("drop", e => {
-            e.preventDefault();
             const files = e.dataTransfer.files;
             if (files.length > 0) uploadFile(files[0]);
         });

@@ -8,6 +8,8 @@ import javax.net.ssl.*;
 import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.OutputStream;
+import java.io.File;
 import java.net.InetSocketAddress;
 import java.nio.file.Files;
 import java.nio.file.Paths;
@@ -16,7 +18,6 @@ import java.security.KeyStore;
 import static org.server.Util.Cookies.*;
 
 public class RunServer {
-
     private final DataBaseManager dataBaseManager;
     private final FileManager fileManager;
     private HttpsServer server;
@@ -245,6 +246,8 @@ public class RunServer {
             exchange.sendResponseHeaders(302, -1);
             exchange.close();
         });
+
+        serveStaticFolder("/icons", "frontend/icons");
     }
 
     // Obtener parámetro GET
@@ -268,6 +271,37 @@ public class RunServer {
             exchange.sendResponseHeaders(200, html.getBytes().length);
             exchange.getResponseBody().write(html.getBytes());
             exchange.close();
+        });
+    }
+
+    // Iconos para el Home
+    private void serveStaticFolder(String context, String folderPath) {
+        server.createContext(context, exchange -> {
+            String path = exchange.getRequestURI().getPath().replace(context, "");
+            File file = new File(folderPath + path);
+
+            if (!file.exists() || !file.isFile()) {
+                exchange.sendResponseHeaders(404, -1);
+                return;
+            }
+
+            // Detectar MIME según extensión
+            String ext = path.substring(path.lastIndexOf('.') + 1).toLowerCase();
+            String mime = switch (ext) {
+                case "png" -> "image/png";
+                case "jpg", "jpeg" -> "image/jpeg";
+                case "gif" -> "image/gif";
+                case "svg" -> "image/svg+xml";
+                default -> "application/octet-stream";
+            };
+
+            exchange.getResponseHeaders().add("Content-Type", mime);
+            exchange.sendResponseHeaders(200, file.length());
+
+            try (OutputStream os = exchange.getResponseBody();
+                 FileInputStream fis = new FileInputStream(file)) {
+                fis.transferTo(os);
+            }
         });
     }
 
