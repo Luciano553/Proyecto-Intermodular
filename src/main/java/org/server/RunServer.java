@@ -279,13 +279,14 @@ public class RunServer {
         server.createContext(context, exchange -> {
             String path = exchange.getRequestURI().getPath().replace(context, "");
             File file = new File(folderPath + path);
+            logRequest(exchange);
 
             if (!file.exists() || !file.isFile()) {
                 exchange.sendResponseHeaders(404, -1);
                 return;
             }
 
-            // Detectar MIME según extensión
+            // Detectar segun extensión
             String ext = path.substring(path.lastIndexOf('.') + 1).toLowerCase();
             String mime = switch (ext) {
                 case "png" -> "image/png";
