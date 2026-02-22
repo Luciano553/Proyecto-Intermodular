@@ -56,7 +56,8 @@ public class ConsoleServer {
                     db.addUser(Input("Introduce Usuario: "), Input("Introduce Password: "));
                 }
                 else if(Command.equalsIgnoreCase("searchuser")){
-                    db.getUser(Input("Introduce Usuario: "));
+                    String rs = db.getUser(Input("Introduce Usuario: "));
+                    System.out.println(rs);
                 }
                 else if (Command.equalsIgnoreCase("listuser")) {
                     db.listUser();
